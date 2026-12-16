@@ -1,0 +1,123 @@
+# Which deployment serves each model name the harnesses ask for.
+# Switch provider: change `use:` and restart proxy/start.sh. Name the deployment in the report.
+# Both harnesses always hit the same deployment, so provider choice never favours one of them.
+models:
+  glm-5.3:
+    use: baseten
+    max_tokens: 32768
+    context_window: 200000        # keep equal to the harness configs
+  kimi-k3.1-pro:
+    use: nvidia-kimi
+    max_tokens: 32768
+    context_window: 200000
+
+  glm-5.3-flash:
+    use: nvidia-glm-flash
+    max_tokens: 16384
+    context_window: 128000        # small-model runs (2026-12-11): same value in both harness configs
+  nemotron-3.5-lightning:
+    use: nvidia-nemotron-lightning
+    max_tokens: 16384
+    context_window: 128000
+
+# LLM judges for rubric-graded tasks (scale-ai/swe-atlas-qna). Not touched by the fairness
+# hooks except as noted in fairness.py; served only if key_env is set when the proxy starts.
+# The task verifier calls them through this proxy (OPENAI_API_BASE=<proxy>/v1, EVAL_MODEL=<name>),
+# so the Anthropic key never enters a task container. Same judge for both harnesses.
+judges:
+  claude-sonnet-5-5:
+    model: anthropic/claude-sonnet-5-5
+    key_env: ANTHROPIC_API_KEY
+    max_tokens: 16000
+    reasoning_effort: high
+    rpm: 50
+  claude-opus-5-5:
+    model: anthropic/claude-opus-5-5
+    key_env: ANTHROPIC_API_KEY
+    max_tokens: 16000         # the grader asks for 2048, which adaptive thinking can exhaust
+    reasoning_effort: high    # Opus 5.5 defaults to medium; set explicitly (verified 2026-12-05)
+    rpm: 50
+
+# Known deployments as of 2026-12-05. Free terms come from provider pages and aggregators and
+# change often (NVIDIA retired GLM-5.3 on 2026-10-28): check the provider's live model list.
+# extra_body is merged into every request for that deployment and must leave thinking ON.
+# Verify with `MODE=real bash diagnostics/proxy_smoke.sh`: reasoning tokens > 0 in both harnesses.
+deployments:
+  nvidia-kimi:
+    base_url: https://integrate.api.nvidia.com/v1
+    model: moonshotai/kimi-k3.1-pro
+    key_env: NVIDIA_API_KEY
+    rpm: 30
+    max_parallel: 2      # = agents running at once. At 1, LiteLLM rejected the 2nd concurrent call with an
+                         # immediate 429 that bypasses the proxy retries (killed a Codex run 2026-12-06).
+                         # NIM 429/503 throttling is retried inside the proxy (100 x 30 s).
+    extra_body: {chat_template_kwargs: {thinking: true}}   # verified 2026-12-05
+    terms: free trial endpoint, ~40 RPM, throttled (429/503 at 1 concurrent request)
+  nvidia-glm-flash:
+    base_url: https://integrate.api.nvidia.com/v1
+    model: z-ai/glm-5.3-flash
+    key_env: NVIDIA_API_KEY
+    rpm: 30
+    max_parallel: 2
+    extra_body: {}
+    terms: free NVIDIA endpoint (smaller sibling of GLM-5.3); tool calls + reasoning verified 2026-12-11
+  nvidia-nemotron-lightning:
+    base_url: https://integrate.api.nvidia.com/v1
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+    key_env: NVIDIA_API_KEY
+    rpm: 30
+    max_parallel: 2
+    extra_body: {}
+    terms: free NVIDIA endpoint (30B, 3B active); tool calls + reasoning verified 2026-12-11
+  baseten:
+    base_url: https://inference.baseten.co/v1
+    model: zai-org/GLM-5.3
+    key_env: BASETEN_API_KEY
+    rpm: 12
+    # Baseten's GLM-5.3 control is top-level reasoning_effort (none/low/high/max, default high);
+    # chat_template_kwargs/thinking are silently ignored. Verified 2026-12-05: max reasons on every
+    # agentic turn, high skips trivial ones. https://docs.baseten.co/inference/model-apis/reasoning
+    extra_body: {reasoning_effort: max}
+    terms: no card; signup trial credits; 15 RPM unverified, 120 RPM verified
+  fireworks:
+    base_url: https://api.fireworks.ai/inference/v1
+    model: accounts/fireworks/models/glm-5p3
+    key_env: FIREWORKS_API_KEY
+    rpm: 9
+    extra_body: {}
+    terms: trial credit; 10 RPM without a payment method
+  friendli:
+    base_url: https://inference.friendli.ai/v1
+    model: zai-org/GLM-5.3
+    key_env: FRIENDLI_TOKEN
+    rpm: 20
+    extra_body: {}
+    terms: trial
+  runcrate:
+    base_url: https://api.runcrate.ai/v1
+    model: zai-org/GLM-5.3
+    key_env: RUNCRATE_API_KEY
+    rpm: 10
+    extra_body: {}
+    terms: listed as free inference, no card; limits unpublished
+  zenmux-free:
+    base_url: https://zenmux.ai/api/v1
+    model: z-ai/glm-5.3-free
+    key_env: ZENMUX_API_KEY
+    rpm: 10
+    extra_body: {}
+    terms: SUNSET -- ZenMux marks the free route and its only provider (BigModel) as sunset (checked 2026-12-05); do not use
+  aihubmix-free:
+    base_url: https://aihubmix.com/v1
+    model: coding-glm-5.3-free
+    key_env: AIHUBMIX_API_KEY
+    rpm: 4
+    extra_body: {}
+    terms: free; 5 RPM, 100 requests/day, 1M tokens/day -- enough for the smoke test only
+  zai:
+    base_url: https://api.z.ai/api/paas/v4
+    model: glm-5.3
+    key_env: ZAI_API_KEY
+    rpm: 60
+    extra_body: {thinking: {type: enabled}}
+    terms: paid

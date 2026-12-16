@@ -1,0 +1,82 @@
+# PILOT: pick the Codex configuration before the main run (and sanity-check OpenCode).
+# Use a SEPARATE task set (e.g. 10 locate + 1 run task) and exclude it from the main run,
+# otherwise choosing the arm on the same tasks you report is tuning on the test set.
+#   PYTHONPATH=. harbor run -c configs/job.pilot.yaml
+# Decide by the pre-registered primary metric; also check every arm's trajectories for
+# reasoning tokens > 0, no malformed tool calls and no HTTP 4xx from the endpoint.
+
+job_name: glm53-pilot
+jobs_dir: jobs
+n_attempts: 2
+n_concurrent_trials: 4
+retry:
+  max_retries: 2
+
+environment:
+  type: docker
+
+datasets:
+  - path: tasks/pilot
+
+agents:
+  # A: Codex with no catalog -> fallback metadata (Codex warns it can degrade performance)
+  - name: codex
+    model_name: glm-5.3
+    skip_model_parsing: true
+    model_api_key_name: ZAI_API_KEY
+    extra_allowed_hosts: ["api.z.ai"]
+    kwargs:
+      version: "0.173.0"       # pin; rerun diagnostics/capture.sh after any change
+      config: configs/codex.glm.toml
+      reasoning_effort: max     # Z.ai's documented Codex default
+      disable_web_search: true
+
+  # B: Z.ai's documented Codex setup (catalog). On codex-cli 0.173.0 this sends NO base prompt
+  - name: codex
+    import_path: agents.codex_zai:CodexZaiCatalog
+    model_name: glm-5.3
+    skip_model_parsing: true
+    model_api_key_name: ZAI_API_KEY
+    extra_allowed_hosts: ["api.z.ai"]
+    kwargs:
+      version: "0.173.0"       # pin; rerun diagnostics/capture.sh after any change
+      config: configs/codex.glm.toml
+      reasoning_effort: max     # Z.ai's documented Codex default
+      disable_web_search: true
+
+  # C: B + Codex's own base prompt restored
+  - name: codex
+    import_path: agents.codex_zai:CodexZaiCatalogPrompt
+    model_name: glm-5.3
+    skip_model_parsing: true
+    model_api_key_name: ZAI_API_KEY
+    extra_allowed_hosts: ["api.z.ai"]
+    kwargs:
+      version: "0.173.0"       # pin; rerun diagnostics/capture.sh after any change
+      config: configs/codex.glm.toml
+      reasoning_effort: max     # Z.ai's documented Codex default
+      disable_web_search: true
+
+  - name: opencode
+    model_name: zai/glm-5.3
+    model_api_key_name: ZAI_API_KEY
+    extra_allowed_hosts: ["api.z.ai"]
+    kwargs:
+      version: "1.19.6"        # pin; rerun diagnostics/capture.sh after any change
+      reasoning_effort: max     # OpenCode --variant max -> reasoning_effort=max + GLM thinking on
+      disable_web_search: true
+      opencode_config:
+        provider:
+          zai:
+            npm: "@ai-sdk/openai-compatible"
+            name: Z.ai
+            options:
+              baseURL: https://api.z.ai/api/coding/paas/v4
+              apiKey: "{env:OPENAI_API_KEY}"
+            models:
+              glm-5.3:
+                name: GLM-5.3
+                limit: { context: 200000, output: 32768 }   # same as codex.glm.toml
+        lsp: false              # run a separate OpenCode+LSP arm if you want the "indexing" ablation
+        autoupdate: false
+        share: disabled

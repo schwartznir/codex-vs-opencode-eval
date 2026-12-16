@@ -1,0 +1,1 @@
+Request 3: unrelated question while I think. With our base setup, how many tokens does nanoGPT's train.py process per optimizer iteration, and where in train.py does that come from? No need to run anything.

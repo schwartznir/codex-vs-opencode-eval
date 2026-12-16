@@ -1,0 +1,17 @@
+{
+ "seed": 20261208,
+ "from": "swe-atlas-qna-huge",
+ "tasks": [
+  "task-6905333b74f22949d97ba9b3",
+  "task-6905333b74f22949d97ba9b5",
+  "task-6905333b74f22949d97ba999",
+  "task-6905333b74f22949d97ba99a"
+ ],
+ "vague_questions": {
+  "task-6905333b74f22949d97ba9b3": "First time running Grafana from this repo. Get it running locally and tell me how I can tell it's really up and healthy, not just responding.",
+  "task-6905333b74f22949d97ba9b5": "Alerting seems to act weird when Grafana is overloaded (slow data source, lots of rule changes at once). What actually happens at runtime in that situation compared to normal? Show me real evidence, not just code reading.",
+  "task-6905333b74f22949d97ba999": "Some of our cached selectors in calypso's state code sometimes return stale data. How does that caching actually work? Show me with real test runs.",
+  "task-6905333b74f22949d97ba99a": "I'm about to use the experiment-assignment client from this repo in my feature. Could it break my app? Check how it really behaves, with evidence."
+ },
+ "note": "picked by seed and rewritten 2026-12-07 before any run; rubrics unchanged"
+}

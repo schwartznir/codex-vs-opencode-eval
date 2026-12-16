@@ -1,0 +1,22 @@
+schema_version = "1.4"
+
+[task]
+name = "realwork/mnist-parallel-families"
+version = "1.0.0"
+description = "Real-work research task (built 2026-12-07): launch two families of experiments tracked in wandb offline; graded from the wandb run logs."
+
+[verifier]
+timeout_sec = 600.0
+
+[agent]
+network_mode = "public"
+timeout_sec = 3600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800.0
+os = "linux"
+cpus = 2
+memory_mb = 6144
+storage_mb = 20480
+gpus = 0

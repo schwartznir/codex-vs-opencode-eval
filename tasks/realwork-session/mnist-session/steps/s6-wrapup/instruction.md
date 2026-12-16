@@ -1,0 +1,1 @@
+Request 6: let's wrap up. Write /app/RESULTS.md with a table of every run from this session (run name, group, optimizer, batch size, lr, epochs, final test accuracy), best first, and copy the best run's saved model to /app/models/best.pt.

@@ -1,0 +1,24 @@
+schema_version = "1.4"
+
+[task]
+name = "realwork-docs/grafana-restore-api-docs"
+version = "1.0.0"
+description = "Real-work task (built 2026-12-08): restore 3 deleted HTTP API reference pages in the Grafana repo (no git history, no internet) from the code. Deterministic grader: every original endpoint, and >= 80% of the original parameter/field names, per page."
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 7200.0
+# no internet for the agent (it could fetch the published docs); only the model proxy
+network_mode = "allowlist"
+allowed_hosts = ["172.17.0.1"]
+
+[environment]
+network_mode = "public"   # agent install (npm) needs the registry
+build_timeout_sec = 1800.0
+os = "linux"
+cpus = 2
+memory_mb = 6144
+storage_mb = 20480
+gpus = 0

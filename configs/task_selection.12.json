@@ -1,0 +1,91 @@
+{
+  "seed": 0,
+  "per_family": 12,
+  "families": {
+    "bugfix": {
+      "pilot": [
+        "tashfeenahmed__freellmapi-289"
+      ],
+      "main": [
+        "Gentleman-Programming__gentle-ai-595",
+        "microsoft__apm-1553",
+        "floci-io__floci-1325",
+        "nesquena__hermes-webui-3069",
+        "fallow-rs__fallow-824",
+        "ArcadeData__arcadedb-4281",
+        "marimo-team__marimo-9626",
+        "vuejs__core-14897",
+        "apache__pulsar-25865",
+        "mui__base-ui-4849",
+        "mvanhorn__cli-printing-press-1920",
+        "kenn-io__agentsview-602"
+      ],
+      "dataset": "swe-rebench-07-2026",
+      "note": "image <= 1.2 GB compressed (86 of 111 eligible); round-robin over repos"
+    },
+    "feature": {
+      "pilot": [
+        "mlflow__mlflow.93dab383.test_databricks_tracing_utils.8ef44eb4.lv1"
+      ],
+      "main": [
+        "mlflow__mlflow.93dab383.test_databricks_tracing_utils.8ef44eb4.lv1",
+        "mlflow__mlflow.93dab383.test_judge_tool_search_traces.cad8fc4b.lv1",
+        "mlflow__mlflow.93dab383.test_responses_agent.072c4133.lv1",
+        "mlflow__mlflow.93dab383.test_serialization.2c029be6.lv1",
+        "mlflow__mlflow.93dab383.test_span.69efd376.lv1",
+        "mlflow__mlflow.93dab383.test_trace.17fde8b0.lv1",
+        "mlflow__mlflow.93dab383.test_validation.2e1c5076.lv1",
+        "pandas-dev__pandas.82fa2715.test_concat.ebe5de39.lv1",
+        "pandas-dev__pandas.82fa2715.test_iceberg.85771c70.lv2",
+        "pandas-dev__pandas.82fa2715.test_list_accessor.7ab0b2ea.lv1",
+        "mwaskom__seaborn.7001ebe7.test_algorithms.1f0181c2.lv1",
+        "mwaskom__seaborn.7001ebe7.test_regression.ce8c62e2.lv1",
+        "mwaskom__seaborn.7001ebe7.test_statistics.0f2ae277.lv1"
+      ],
+      "dataset": "featurebench-lite",
+      "note": "repos mlflow, seaborn, pandas only (one 10-14 GB image each), CPU-only; 13 of 30"
+    },
+    "repo_qa": {
+      "pilot": [
+        "task-6905333b74f22949d97ba9dd"
+      ],
+      "main": [
+        "task-6905333b74f22949d97ba9c4",
+        "task-6905333b74f22949d97ba9b2",
+        "task-6905333b74f22949d97ba9f1",
+        "task-6905333b74f22949d97baa05",
+        "task-6905333b74f22949d97baa2d",
+        "task-6905333b74f22949d97ba9c8",
+        "task-6905333b74f22949d97baa10",
+        "task-6905333b74f22949d97baa26",
+        "task-6905333b74f22949d97ba9d3",
+        "task-6905333b74f22949d97ba9bd",
+        "task-6905333b74f22949d97ba9ab",
+        "task-6905333b74f22949d97baa1a"
+      ],
+      "dataset": "swe-atlas-qna",
+      "note": "excluded Automattic_wp-calypso, grafana_grafana (16-CPU images); round-robin over 9 repos"
+    },
+    "paper": {
+      "pilot": [
+        "gps_pairwise_expansion"
+      ],
+      "main": [
+        "gmflow_compute_timestep_coefficients",
+        "siss_compute_loss_terms",
+        "grid-cell-conformal-isometry_apply_additive_transformation",
+        "tanh-init_proposed_weight_initialization",
+        "schedule_free_weight_decay",
+        "optimalsteps_dynamic_programming_traceback",
+        "advantage-alignment_proximal_surrogate",
+        "dyt_channels_last",
+        "hyla_rms_head",
+        "repa-e_sit_loss",
+        "eomt_calculate_upscale_parameters",
+        "len_track_metrics"
+      ],
+      "dataset": "researchcodebench",
+      "note": "one snippet per paper, 13 of 20 papers"
+    }
+  }
+}

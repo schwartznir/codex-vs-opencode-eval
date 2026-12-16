@@ -1,0 +1,6 @@
+# swe-atlas-qna images set ENTRYPOINT ["/bin/bash"]; with Harbor's keep-alive command the container
+# runs "/bin/bash sleep ..." and exits 126 before any agent starts (pilot 2026-12-05). Clear it.
+# Applied to repo_qa jobs only, identically for both harnesses.
+services:
+  main:
+    entrypoint: []

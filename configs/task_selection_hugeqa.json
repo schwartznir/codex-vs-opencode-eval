@@ -1,0 +1,19 @@
+{
+ "seed": 20261207,
+ "dataset": "swe-atlas-qna-huge",
+ "tasks": {
+  "grafana_grafana": [
+   "task-6905333b74f22949d97ba9b5",
+   "task-6905333b74f22949d97ba9ba",
+   "task-6905333b74f22949d97ba9b1",
+   "task-6905333b74f22949d97ba9b3"
+  ],
+  "Automattic_wp-calypso": [
+   "task-6905333b74f22949d97ba99a",
+   "task-6905333b74f22949d97ba9a2",
+   "task-6905333b74f22949d97ba998",
+   "task-6905333b74f22949d97ba999"
+  ]
+ },
+ "chosen": "2026-12-07, before any run"
+}

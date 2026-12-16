@@ -1,0 +1,1 @@
+Request 6: let's wrap up. Write /app/RESULTS.md with a table of every run from this session (run name, n_layer, dropout, final iteration, final validation loss), best first, and a short paragraph on what you'd try next.

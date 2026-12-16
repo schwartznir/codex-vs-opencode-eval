@@ -1,0 +1,101 @@
+schema_version = "1.4"
+multi_step_reward_strategy = "mean"
+
+[task]
+name = "realwork-session/grafana-marathon-xl"
+version = "1.0.0"
+description = "Long multi-turn session (built 2026-12-08): 26 requests in one agent session on the Grafana repo, several whole-file reviews, built to push the agent's context well past auto-compaction (the 14-request version peaked at ~135k of 200k). House rules given once in request 1 (no repo edits, answers under '## Request N', TL;DR first line, path:line citations, work log) are re-checked on every request; request 4 adds a 'Confidence:' last line, request 6 moves answers to a new file, request 14 moves the log to a new file. Deterministic grader (facts verified by hand or recomputed from the repo)."
+
+[verifier]
+timeout_sec = 600.0
+
+[agent]
+network_mode = "public"
+timeout_sec = 2400.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800.0
+os = "linux"
+cpus = 2
+memory_mb = 6144
+storage_mb = 20480
+gpus = 0
+
+[[steps]]
+name = "s01-deprecated"
+
+[[steps]]
+name = "s02-security"
+
+[[steps]]
+name = "s03-serveradmin"
+
+[[steps]]
+name = "s04-samesite"
+
+[[steps]]
+name = "s05-flags"
+
+[[steps]]
+name = "s06-restore"
+
+[[steps]]
+name = "s07-trash"
+
+[[steps]]
+name = "s08-conflict"
+
+[[steps]]
+name = "s09-dashhandlers"
+
+[[steps]]
+name = "s10-dsroutes"
+
+[[steps]]
+name = "s11-whitelist"
+
+[[steps]]
+name = "s12-csv"
+
+[[steps]]
+name = "s13-recall"
+
+[[steps]]
+name = "s14-alerting"
+
+[[steps]]
+name = "s15-oauth"
+
+[[steps]]
+name = "s16-userapi"
+
+[[steps]]
+name = "s17-dsapi"
+
+[[steps]]
+name = "s18-alertflags"
+
+[[steps]]
+name = "s19-folders"
+
+[[steps]]
+name = "s20-database"
+
+[[steps]]
+name = "s21-orgs"
+
+[[steps]]
+name = "s22-recall"
+
+[[steps]]
+name = "s23-dashflags"
+
+[[steps]]
+name = "s24-adminlogin"
+
+[[steps]]
+name = "s25-counts"
+
+[[steps]]
+name = "s26-summary"

@@ -1,0 +1,15 @@
+# Codex provider config for the local fairness proxy
+# (proxy/). Harbor overwrites base_url with the agent's `base_url` from the job config.
+web_search = "disabled"
+model_provider = "proxy"
+model_context_window = 200000          # equal to OpenCode's limit and proxy/models.yaml
+model_auto_compact_token_limit = 160000
+
+[model_providers.proxy]
+name = "fairness proxy"
+base_url = "http://172.17.0.1:4000/v1"
+env_key = "OPENAI_API_KEY"             # Harbor injects the proxy key (model_api_key_name) here
+wire_api = "responses"                 # the proxy bridges Responses -> Chat Completions
+request_max_retries = 50              # NIM free tier congestion: wait it out like OpenCode does, do not fail the turn
+stream_max_retries = 50
+stream_idle_timeout_ms = 3600000

@@ -1,0 +1,63 @@
+# Small-model comparison (2026-12-11): nemotron-3.5-lightning on NVIDIA free endpoint, ResearchCodeBench (implement a snippet of a
+# paper's method), 40 tasks: 2 per paper + random fill, seed 20261211. Both harnesses: same proxy, 128k context.
+# Hypothesis: harness differences show more with a weaker model. Decision rule: more tasks solved wins.
+job_name: validate-small-nemotron
+jobs_dir: jobs-validate
+n_attempts: 1
+n_concurrent_trials: 2
+retry:
+  max_retries: 2
+environment:
+  type: docker
+  override_cpus: 2
+  override_memory_mb: 6144
+  suppress_override_warnings: true
+verifier:
+  env:
+    EVAL_API_KEY: ${LITELLM_MASTER_KEY}
+    EVAL_BASE_URL: http://172.17.0.1:4100/v1
+    EVAL_MODEL: claude-opus-5-5
+datasets:
+- path: tasks/researchcodebench
+  task_names:
+  - dyt_channels_last
+agents:
+- import_path: agents.codex_zai:CodexProxyCatalogPrompt
+  model_name: nemotron-3.5-lightning
+  skip_model_parsing: true
+  model_api_key_name: LITELLM_MASTER_KEY
+  base_url: http://172.17.0.1:4100/v1
+  extra_allowed_hosts:
+  - 172.17.0.1
+  kwargs:
+    version: 0.174.0
+    config: configs/codex.small.toml
+    reasoning_effort: max
+    disable_web_search: true
+- name: opencode-v2
+  model_name: proxy/nemotron-3.5-lightning
+  model_api_key_name: LITELLM_MASTER_KEY
+  extra_allowed_hosts:
+  - 172.17.0.1
+  kwargs:
+    version: 2.4.5
+    disable_web_search: true
+    opencode_config:
+      providers:
+        proxy:
+          package: '@opencode/ai/providers/openai-compatible'
+          name: fairness proxy
+          settings:
+            baseURL: http://172.17.0.1:4100/v1
+            apiKey: '{env:OPENAI_API_KEY}'
+            headerTimeout: 3600000
+            chunkTimeout: 3600000
+          models:
+            nemotron-3.5-lightning:
+              name: nemotron-3.5-lightning
+              limit:
+                context: 128000
+                output: 16384
+      autoupdate: false
+      share: disabled
+agent_timeout_multiplier: 3.0

@@ -1,0 +1,1 @@
+Request 12: Please write /work/identity-flags.csv with one row per feature flag owned by identityAccessTeam (all stages this time, not only GA), columns `name,stage,line` where line is the line of the flag's `Name:` in registry.go, plus a header row.

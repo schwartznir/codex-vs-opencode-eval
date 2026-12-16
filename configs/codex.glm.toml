@@ -1,0 +1,24 @@
+# Codex CLI native config for GLM-5.3 (passed to Harbor as agents[].kwargs.config).
+# The catalog arms (agents/codex_zai.py) add model_catalog_json on top of this file.
+# Harbor runs Codex with --dangerously-bypass-approvals-and-sandbox, so the
+# container is the only sandbox -- the same as OpenCode's --dangerously-skip-permissions.
+
+model_provider = "zai"
+web_search = "disabled"
+
+# Keep equal to OpenCode's limit in job.yaml (both 200k here; Z.ai's catalog says 1M,
+# so change both together if you want 1M). This also caps the catalog's 1M window.
+model_context_window = 200000
+model_auto_compact_token_limit = 160000
+
+[model_providers.zai]
+name = "Z.ai"
+# Z.ai's Responses-protocol endpoint (docs.z.ai GLM-5.3 page). Codex POSTs to
+# {base_url}/responses. Use the endpoint that matches your plan; it must be the
+# same account/backend as the chat endpoint OpenCode uses.
+base_url = "https://api.z.ai/api/v1"
+env_key = "OPENAI_API_KEY"   # Harbor injects the key named by model_api_key_name here
+wire_api = "responses"
+request_max_retries = 4
+stream_max_retries = 5
+stream_idle_timeout_ms = 300000

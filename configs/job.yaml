@@ -1,0 +1,62 @@
+# MAIN RUN: Codex vs OpenCode, model fixed to GLM-5.3. Run from the repo root:
+#   export ZAI_API_KEY=...
+#   PYTHONPATH=. harbor run --dry-run -c configs/job.yaml   # validates config + credentials
+#   PYTHONPATH=. harbor run -c configs/job.yaml
+# Choose the Codex arm with configs/job.pilot.yaml first, on tasks NOT used here.
+#
+# Both agents run on every task with the same number of attempts, in one job,
+# so time-of-day / provider drift hits both arms equally.
+
+job_name: glm53-codex-vs-opencode
+jobs_dir: jobs
+n_attempts: 5                 # repeats per task per agent (paired analysis)
+n_concurrent_trials: 4        # keep low on a free tier; throttling looks like agent failure
+retry:
+  max_retries: 2              # infra errors only; agent failures are not retried
+
+environment:
+  type: docker
+
+datasets:
+  - path: tasks/locate-llamacpp
+  - path: tasks/locate-timm
+  - path: tasks/run
+
+agents:
+  # Codex as Z.ai documents it (model catalog) + Codex's own base prompt restored.
+  # Swap import_path for agents.codex_zai:CodexZaiCatalog if the pilot says so.
+  - name: codex
+    import_path: agents.codex_zai:CodexZaiCatalogPrompt
+    model_name: glm-5.3
+    skip_model_parsing: true
+    model_api_key_name: ZAI_API_KEY
+    extra_allowed_hosts: ["api.z.ai"]
+    kwargs:
+      version: "0.173.0"       # pin; rerun diagnostics/capture.sh after any change
+      config: configs/codex.glm.toml
+      reasoning_effort: max     # Z.ai's documented Codex default
+      disable_web_search: true
+
+  - name: opencode
+    model_name: zai/glm-5.3
+    model_api_key_name: ZAI_API_KEY
+    extra_allowed_hosts: ["api.z.ai"]
+    kwargs:
+      version: "1.19.6"        # pin; rerun diagnostics/capture.sh after any change
+      reasoning_effort: max     # OpenCode --variant max -> reasoning_effort=max + GLM thinking on
+      disable_web_search: true
+      opencode_config:
+        provider:
+          zai:
+            npm: "@ai-sdk/openai-compatible"
+            name: Z.ai
+            options:
+              baseURL: https://api.z.ai/api/coding/paas/v4
+              apiKey: "{env:OPENAI_API_KEY}"
+            models:
+              glm-5.3:
+                name: GLM-5.3
+                limit: { context: 200000, output: 32768 }   # same as codex.glm.toml
+        lsp: false              # run a separate OpenCode+LSP arm if you want the "indexing" ablation
+        autoupdate: false
+        share: disabled
